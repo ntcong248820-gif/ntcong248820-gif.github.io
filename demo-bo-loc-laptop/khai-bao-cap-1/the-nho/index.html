@@ -1,0 +1,161 @@
+<!doctype html>
+<!-- Trang 1 ngành của demo "khai báo bộ lọc 1 cấp" 41 ngành (build-trang-khai-bao-cap-1-41-nganh.py thay chỗ CFG và chỗ MENU).
+     2 cột chép giao diện trang danh mục (iframe, lớp ghi chú cot.js nói chuyện qua postMessage) + bảng order khai báo bên dưới. -->
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Khai báo bộ lọc 1 cấp</title>
+<style>
+:root { --ink:#101828; --mut:#667085; --line:#e4e7ec; --bg:#eef0f3; --card:#fff; --tim:#6d28d9; color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; padding: 8px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+.top h1 { font-size: 16px; margin: 0; }
+.sp { flex: 1; }
+.btn { font: 600 13.5px Inter, system-ui, sans-serif; border: 1px solid #d0d5dd; background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; text-decoration: none; }
+.btn:hover { background: #f9fafb; } .btn.chinh { background: var(--tim); border-color: var(--tim); color: #fff; }
+.tg[aria-pressed="false"] { color: #98a2b3; }
+.leg { display: flex; gap: 4px 14px; flex-wrap: wrap; padding: 8px 16px 0; font-size: 13px; color: #475467; }
+.sw { display: inline-block; width: 22px; height: 14px; border-radius: 5px; border: 1.5px solid #d0d5dd; background: #fff; vertical-align: -2px; margin-right: 5px; }
+.sw.ten { background: #f4ebff; border-color: #9e77ed; } .sw.gop { background: #fff3e0; border-color: #f59e0b; }
+.sw.moi { background: #ecfdf3; border-color: #12b76a; } .sw.cho { background: #f0f9ff; border-color: #7cd4fd; border-style: dashed; }
+.sw.an { background: #f2f4f7; border-color: #c4c8cf; border-style: dashed; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 8px 16px; height: calc(100vh - 92px); min-height: 520px; }
+.col { display: grid; grid-template-rows: auto 1fr; min-width: 0; min-height: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.head { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+.head h2 { margin: 0; font-size: 15px; }
+.stat { font-size: 12.5px; color: var(--mut); white-space: nowrap; } .stat b { font-size: 14px; color: var(--ink); margin-right: 3px; }
+.frame { position: relative; min-height: 0; overflow: hidden; background: #fff; }
+.frame iframe { position: absolute; left: 0; top: 0; border: 0; width: 1200px; transform-origin: 0 0; background: #fff; }
+.order { margin: 8px 16px 40px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.order h2 { font-size: 18px; margin: 0 0 6px; }
+.oh { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.dem { display: flex; gap: 6px; flex-wrap: wrap; }
+.dem button { font: 600 12.5px Inter, system-ui, sans-serif; border: 1px solid #d0d5dd; background: #fff; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.dem button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.bang { overflow: auto; max-height: 78vh; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+thead th { position: sticky; top: 0; background: #f9fafb; z-index: 1; font-size: 12px; color: #475467; white-space: nowrap; }
+td.v { white-space: pre-line; min-width: 90px; max-width: 340px; }
+table { min-width: 1280px; }
+td.v:nth-last-child(3), td.v:nth-last-child(6) { min-width: 220px; }
+tr.nhom td { background: #f4ebff; font-weight: 700; color: #53389e; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 8px; white-space: nowrap; border: 1px solid #d0d5dd; }
+.tag.ten { background: #f4ebff; border-color: #9e77ed; } .tag.gop { background: #fff3e0; border-color: #f59e0b; }
+.tag.moi { background: #ecfdf3; border-color: #12b76a; } .tag.cho { background: #f0f9ff; border-color: #7cd4fd; }
+.tag.an { background: #f2f4f7; border-color: #c4c8cf; } .tag.thu { background: #eff8ff; border-color: #84caff; }
+@media (max-width: 860px) {
+  .cols { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .col { height: 82vh; }
+  .top h1 { font-size: 15px; }
+}
+</style></head><body>
+<div class="top">
+  <h1 id="ten"></h1>
+  <select aria-label="Chọn ngành" onchange="location.href=this.value" style="font:600 13.5px Inter,system-ui,sans-serif;border:1px solid #d0d5dd;border-radius:8px;padding:5px 8px;background:#fff;max-width:240px"><optgroup label="Laptop"><option value="../">Laptop</option></optgroup><optgroup label="Mốc 04/12"><option value="../adapter-sac/">Adapter sạc</option><option value="../camera/">Camera giám sát</option><option value="../tai-nghe/">Tai nghe</option><option value="../dien-thoai/">Điện thoại</option><option value="../dong-ho/">Đồng hồ thời trang</option></optgroup><optgroup label="Audit 35 ngành"><option value="../tui-chong-soc/">Balo, túi chống sốc</option><option value="../ban-phim/">Bàn phím</option><option value="../camera-hanh-trinh-hanh-dong/">Camera hành trình / hành động</option><option value="../chuot-may-tinh/">Chuột máy tính</option><option value="../cap-dien-thoai/">Cáp sạc</option><option value="../mieng-dan-man-hinh/">Dán màn hình</option><option value="../day-dong-ho/">Dây đồng hồ</option><option value="../gia-do-dien-thoai/">Giá đỡ điện thoại, máy tính bảng, laptop</option><option value="../gay-tu-suong/">Gậy chụp ảnh, gimbal</option><option value="../hub-chuyen-doi/">Hub, cáp hdmi</option><option value="../loa-laptop/">Loa</option><option value="../micro-thu-am/">Micro thu âm điện thoại</option><option value="../mieng-dan-camera/">Miếng dán Camera</option><option value="../mieng-lot-chuot/">Miếng lót chuột</option><option value="../man-hinh-may-tinh/">Màn hình máy tính</option><option value="../may-in/">Máy in</option><option value="../may-tinh-bang/">Máy tính bảng</option><option value="../may-tinh-de-ban/">Máy tính để bàn</option><option value="../may-doc-sach/">Máy đọc sách</option><option value="../may-anh/">Máy ảnh</option><option value="../phan-mem/">Phần mềm</option><option value="../phu-kien-op-lung/">Phụ kiện ốp lưng</option><option value="../pin/">Pin tiểu</option><option value="../sac-dtdd/">Sạc dự phòng</option><option value="../thiet-bi-mang/">Thiết bị mạng</option><option value="../the-nho/" selected>Thẻ nhớ</option><option value="../tui-dung-airpods/">Túi đựng airpods</option><option value="../tui-dung-phu-kien/">Túi đựng phụ kiện</option><option value="../usb/">Usb</option><option value="../den-nang-luong-mat-troi/">Đèn năng lượng mặt trời</option><option value="../den-dien-den-sac/">Đèn điện, đèn sạc</option><option value="../dong-ho-thong-minh/">Đồng hồ thông minh</option><option value="../op-lung-may-tinh-bang/">Ốp lưng tablet</option><option value="../op-lung-flipcover/">Ốp lưng đ.thoại</option><option value="../o-cung-di-dong/">Ổ cứng di động</option></optgroup></select>
+  <span class="sp"></span>
+  <button class="btn tg" id="b-gc" aria-pressed="true">Ghi chú</button>
+  <a class="btn chinh" href="#order">Bảng order khai báo</a>
+</div>
+<div class="leg">
+  <span><i class="sw"></i>Giữ</span><span><i class="sw ten"></i>Đổi tên</span><span><i class="sw gop"></i>Gộp</span>
+  <span><i class="sw moi"></i>Giá trị mới</span><span><i class="sw cho"></i>Chuyển bộ lọc</span><span><i class="sw an"></i>Ẩn</span>
+</div>
+<div class="cols">
+  <section class="col" data-ban="hien-tai"><div class="head"><h2>Hiện tại trên web</h2><span data-dem></span></div>
+    <div class="frame"><iframe title="Bộ lọc hiện tại trên web"></iframe></div></section>
+  <section class="col" data-ban="cap-1"><div class="head"><h2>Khai báo ngay (1 cấp)</h2><span data-dem></span></div>
+    <div class="frame"><iframe title="Bộ lọc khai báo ngay 1 cấp"></iframe></div></section>
+</div>
+<section class="order" id="order">
+  <h2>Bảng order khai báo</h2>
+  <div class="oh" id="tom"></div>
+  <div class="oh"><div class="dem" id="dem"></div><span class="sp"></span><button class="btn" id="b-csv">Tải CSV</button></div>
+  <div class="bang"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+<script>
+const CFG = {"cot": {"hien-tai": "../nganh/the-nho/cot-hien-tai.html?v=60010290", "cap-1": "../nganh/the-nho/cot-cap-1.html?v=c70bbce8"}, "dem": {"hien-tai": {"bo_loc": 2, "nut": 9}, "cap-1": {"bo_loc": 2, "nut": 10}}, "order": [{"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "1", "Nút trên web mới": "Sandisk", "Giá trị trên web hiện tại": "Sandisk", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "sandisk", "Số máy": "15", "Lượt tìm/tháng": "10.020", "Lý do": "Tạm xếp theo lượt tìm từ khoá có tên hãng, chờ Ngành hàng đưa thứ tự", "Trạng thái duyệt": "Chờ Ngành hàng"}, {"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "2", "Nút trên web mới": "KIOXIA", "Giá trị trên web hiện tại": "KIOXIA", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "kioxia", "Số máy": "5", "Lượt tìm/tháng": "1.030", "Lý do": "Tạm xếp theo lượt tìm từ khoá có tên hãng, chờ Ngành hàng đưa thứ tự", "Trạng thái duyệt": "Chờ Ngành hàng"}, {"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "3", "Nút trên web mới": "HIKSEMI", "Giá trị trên web hiện tại": "HIKSEMI", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "hiksemi", "Số máy": "3", "Lượt tìm/tháng": "580", "Lý do": "Tạm xếp theo lượt tìm từ khoá có tên hãng, chờ Ngành hàng đưa thứ tự", "Trạng thái duyệt": "Chờ Ngành hàng"}, {"Thứ tự bộ lọc": "2", "Bộ lọc trên web mới": "Dung lượng", "Dòng bộ lọc trên MDM": "Dung lượng", "Thứ tự nút": "1", "Nút trên web mới": "32 GB", "Giá trị trên web hiện tại": "32 GB", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "32gb", "Số máy": "1", "Lượt tìm/tháng": "3.800", "Lý do": "Đạt mốc 450 lượt", "Trạng thái duyệt": ""}, {"Thứ tự bộ lọc": "2", "Bộ lọc trên web mới": "Dung lượng", "Dòng bộ lọc trên MDM": "Dung lượng", "Thứ tự nút": "2", "Nút trên web mới": "64 GB", "Giá trị trên web hiện tại": "64 GB", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "64gb", "Số máy": "8", "Lượt tìm/tháng": "10.390", "Lý do": "Đạt mốc 450 lượt", "Trạng thái duyệt": ""}, {"Thứ tự bộ lọc": "2", "Bộ lọc trên web mới": "Dung lượng", "Dòng bộ lọc trên MDM": "Dung lượng", "Thứ tự nút": "3", "Nút trên web mới": "128 GB", "Giá trị trên web hiện tại": "128 GB", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "128gb", "Số máy": "7", "Lượt tìm/tháng": "8.430", "Lý do": "Đạt mốc 450 lượt", "Trạng thái duyệt": ""}, {"Thứ tự bộ lọc": "2", "Bộ lọc trên web mới": "Dung lượng", "Dòng bộ lọc trên MDM": "Dung lượng", "Thứ tự nút": "4", "Nút trên web mới": "256 GB", "Giá trị trên web hiện tại": "256 GB", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "256gb", "Số máy": "5", "Lượt tìm/tháng": "3.020", "Lý do": "Đạt mốc 450 lượt", "Trạng thái duyệt": ""}, {"Thứ tự bộ lọc": "2", "Bộ lọc trên web mới": "Dung lượng", "Dòng bộ lọc trên MDM": "Dung lượng", "Thứ tự nút": "5", "Nút trên web mới": "512 GB", "Giá trị trên web hiện tại": "512 GB", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "512-gb", "Số máy": "1", "Lượt tìm/tháng": "2.440", "Lý do": "Đạt mốc 450 lượt", "Trạng thái duyệt": ""}, {"Thứ tự bộ lọc": "2", "Bộ lọc trên web mới": "Dung lượng", "Dòng bộ lọc trên MDM": "Dung lượng", "Thứ tự nút": "6", "Nút trên web mới": "1 TB", "Giá trị trên web hiện tại": "1 TB", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "1-tb", "Số máy": "1", "Lượt tìm/tháng": "1.460", "Lý do": "Đạt mốc 450 lượt", "Trạng thái duyệt": ""}, {"Thứ tự bộ lọc": "3", "Bộ lọc trên web mới": "Dùng cho thiết bị", "Dòng bộ lọc trên MDM": "Dùng cho thiết bị", "Thứ tự nút": "1", "Nút trên web mới": "Camera", "Giá trị trên web hiện tại": "Camera", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "camera", "Số máy": "5", "Lượt tìm/tháng": "7.860", "Lý do": "Dòng có 4 giá trị (≤ 4) nên hiện hết", "Trạng thái duyệt": ""}, {"Thứ tự bộ lọc": "3", "Bộ lọc trên web mới": "Dùng cho thiết bị", "Dòng bộ lọc trên MDM": "Dùng cho thiết bị", "Thứ tự nút": "2", "Nút trên web mới": "Máy ảnh", "Giá trị trên web hiện tại": "Máy ảnh", "Đổi gì so với web": "Đổi thứ tự", "Việc khai báo": "Đổi thứ tự: từ vị trí 3 lên 2", "Địa chỉ trang": "may-anh", "Số máy": "3", "Lượt tìm/tháng": "3.520", "Lý do": "Dòng có 4 giá trị (≤ 4) nên hiện hết", "Trạng thái duyệt": ""}, {"Thứ tự bộ lọc": "3", "Bộ lọc trên web mới": "Dùng cho thiết bị", "Dòng bộ lọc trên MDM": "Dùng cho thiết bị", "Thứ tự nút": "3", "Nút trên web mới": "Điện thoại", "Giá trị trên web hiện tại": "(web chưa có)", "Đổi gì so với web": "Giá trị mới", "Việc khai báo": "Tạo giá trị Điện thoại\nGắn máy thoả (web hiện nút khi có máy đang bán)", "Địa chỉ trang": "", "Số máy": "", "Lượt tìm/tháng": "1.140", "Lý do": "Dòng có 4 giá trị (≤ 4) nên hiện hết\nTìm nhiều: thẻ nhớ điện thoại, thẻ nhớ điện thoại 32gb bao nhiêu tiền, the nhớ điện thoại\nChưa kiểm Google (danh mục hay bài viết)", "Trạng thái duyệt": "Chờ duyệt"}, {"Thứ tự bộ lọc": "3", "Bộ lọc trên web mới": "Dùng cho thiết bị", "Dòng bộ lọc trên MDM": "Dùng cho thiết bị", "Thứ tự nút": "4", "Nút trên web mới": "DJI (flycam, Osmo Action/Pocket)", "Giá trị trên web hiện tại": "DJI (flycam, Osmo Action/Pocket)", "Đổi gì so với web": "Đổi thứ tự", "Việc khai báo": "Đổi thứ tự: từ vị trí 2 xuống 4", "Địa chỉ trang": "dji-flycam-osmo-action-pocket", "Số máy": "6", "Lượt tìm/tháng": "300", "Lý do": "Dòng có 4 giá trị (≤ 4) nên hiện hết", "Trạng thái duyệt": ""}], "cols": ["Thứ tự bộ lọc", "Bộ lọc trên web mới", "Dòng bộ lọc trên MDM", "Thứ tự nút", "Nút trên web mới", "Giá trị trên web hiện tại", "Đổi gì so với web", "Việc khai báo", "Địa chỉ trang", "Số máy", "Lượt tìm/tháng", "Lý do", "Trạng thái duyệt"], "hien": ["Bộ lọc trên web mới", "Thứ tự nút", "Nút trên web mới", "Giá trị trên web hiện tại", "Đổi gì so với web", "Việc khai báo", "Lượt tìm/tháng", "Số máy", "Lý do", "Trạng thái duyệt", "Địa chỉ trang"], "ten": "Thẻ nhớ", "tom": [["23", "máy trên web (03/12)"], ["450", "lượt tìm/tháng là mốc chuẩn ngành"], ["3", "dòng có việc khai báo"]], "ten_csv": "order-khai-bao-bo-loc-the-nho-cap-1.csv", "nhom_dong": {}, "tong": {"Giữ": 10, "Đổi thứ tự": 2, "Giá trị mới": 1}};
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+$('#ten').textContent = `Bộ lọc ${CFG.ten}: khai báo 1 cấp`; document.title = `Bộ lọc ${CFG.ten} khai báo 1 cấp`;
+$('#tom').innerHTML = CFG.tom.map(([b, t]) => `<span class="stat"><b>${esc(b)}</b>${esc(t)}</span>`).join(' ');
+
+/* ---------- 2 cột: phóng bảng Lọc vừa bề ngang cột, chuyển lệnh chọn giữa 2 cột ---------- */
+const frames = $$('.col iframe');
+let notesOn = true;
+const send = (f, m) => f.contentWindow && f.contentWindow.postMessage(Object.assign({ tb: 1 }, m), '*');
+const rong = new Map(), popw = new Map();
+function layout() {
+  for (const f of frames) {
+    const box = f.parentElement, w = box.clientWidth, h = box.clientHeight;
+    if (!w) continue;
+    const pw = Math.round(Math.min(720, Math.max(440, w / 0.85 - 40)) / 20) * 20;
+    if (popw.get(f) !== pw) { popw.set(f, pw); send(f, { type: 'pop', w: pw }); }
+    const W0 = rong.get(f) || pw + 40, s = Math.min(w / W0, 1.3);
+    f.style.width = W0 + 'px';
+    f.style.left = Math.max(0, (w - W0 * s) / 2) + 'px';
+    f.style.transform = `scale(${s})`;
+    f.style.height = Math.ceil(h / s) + 'px';
+    send(f, { type: 'k', k: Math.min(2.6, Math.max(1, 1 / s)).toFixed(3) });
+  }
+}
+addEventListener('resize', layout);
+addEventListener('message', e => {
+  const m = e.data; if (!m || !m.tb) return;
+  const src = frames.find(f => f.contentWindow === e.source); if (!src) return;
+  if (m.type === 'san-sang') { popw.delete(src); layout(); send(src, { type: 'ghi-chu', on: notesOn }); return; }
+  if (['chon', 'nhom', 'bo'].includes(m.type)) frames.forEach(f => send(f, m));
+  else if (m.type === 'rong' && rong.get(src) !== m.w) { rong.set(src, m.w); layout(); }
+});
+for (const col of $$('.col')) {
+  const b = col.dataset.ban, d = CFG.dem[b];
+  col.querySelector('[data-dem]').innerHTML = `<span class="stat"><b>${d.bo_loc}</b>bộ lọc</span> <span class="stat"><b>${d.nut}</b>nút</span> <span class="stat">+ Thương hiệu</span>`;
+  col.querySelector('iframe').src = CFG.cot[b];
+}
+$('#b-gc').addEventListener('click', e => {
+  notesOn = !notesOn; e.currentTarget.setAttribute('aria-pressed', notesOn);
+  frames.forEach(f => send(f, { type: 'ghi-chu', on: notesOn }));
+});
+requestAnimationFrame(layout);
+
+/* ---------- bảng order ---------- */
+const MAU = t => /^Đổi tên/.test(t) ? 'ten' : /gộp|Gộp/.test(t) ? 'gop' : /^Giá trị mới/.test(t) ? 'moi' : /^Chuyển/.test(t) ? 'cho'
+  : /^Ẩn/.test(t) ? 'an' : /^Đổi thứ tự/.test(t) ? 'thu' : '';
+const HIEN = CFG.hien;
+let loc = 'viec';
+function veBang() {
+  const nhom = { tat: 'Tất cả', viec: 'Chỉ dòng có việc' };
+  const dem = {}; CFG.order.forEach(r => { dem[r['Đổi gì so với web']] = (dem[r['Đổi gì so với web']] || 0) + 1; });
+  const soViec = CFG.order.filter(r => r['Đổi gì so với web'] !== 'Giữ' && !/^Giữ/.test(r['Đổi gì so với web'])).length;
+  $('#dem').innerHTML = `<button data-l="viec" class="${loc === 'viec' ? 'on' : ''}">Có việc (${soViec})</button>` +
+    `<button data-l="tat" class="${loc === 'tat' ? 'on' : ''}">Tất cả (${CFG.order.length})</button>` +
+    Object.entries(dem).map(([k, v]) => `<button data-l="${esc(k)}" class="${loc === k ? 'on' : ''}">${esc(k)} (${v})</button>`).join('');
+  $('#th').innerHTML = HIEN.map(c => `<th>${esc(c.replace('Bộ lọc trên web mới', 'Bộ lọc').replace('Thứ tự nút', 'Thứ tự'))}</th>`).join('');
+  const rows = CFG.order.filter(r => loc === 'tat' ? true : loc === 'viec' ? !/^Giữ/.test(r['Đổi gì so với web']) : r['Đổi gì so với web'] === loc);
+  let cu = '', out = '';
+  for (const r of rows) {
+    if (r['Bộ lọc trên web mới'] !== cu) {
+      cu = r['Bộ lọc trên web mới'];
+      const dw = CFG.nhom_dong[cu] || r['Dòng bộ lọc trên MDM'];
+      out += `<tr class="nhom"><td colspan="${HIEN.length}">${esc(cu)}${dw !== cu ? ` <span style="font-weight:500;color:#6941c6">(trên MDM: ${esc(dw)})</span>` : ''}</td></tr>`;
+    }
+    out += '<tr>' + HIEN.map(c => {
+      const v = r[c] ?? '';
+      if (c === 'Đổi gì so với web') return `<td><span class="tag ${MAU(v)}">${esc(v)}</span></td>`;
+      return `<td class="v">${esc(c === 'Bộ lọc trên web mới' ? '' : v)}</td>`;
+    }).join('') + '</tr>';
+  }
+  $('#tb').innerHTML = out;
+}
+$('#dem').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { loc = b.dataset.l; veBang(); } });
+$('#b-csv').addEventListener('click', () => {
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = '﻿' + [CFG.cols.map(q).join(','), ...CFG.order.map(r => CFG.cols.map(c => q(r[c])).join(','))].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = CFG.ten_csv; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+veBang();
+</script>
+</body></html>
