@@ -324,7 +324,7 @@
   }
   function groupChips(g, S) {                                 // nút có con thành chip ▾, bấm mở khung ngay dưới hàng
     const ids = g.nut.filter(visible);
-    let out = '';
+    let out = '', outCha = '';
     for (const id of ids) {
       if (!hasKids(id)) { out += valueBtn(id, S.has(id), g.ten === 'Nhu cầu sử dụng'); continue; }
       const only = visKids(id);                                // chip ▾ chỉ còn 1 chip con có máy: hiện thẳng chip con, khỏi phải mở
@@ -333,11 +333,12 @@
       const on = S.has(id) || sub > 0;
       const open = openExp[g.id] === id;
       const tip = on && open ? 'bỏ chọn' : on ? 'mở khung' : 'lọc';
-      out += `<a class="${on ? VALUE_ON : VALUE_CLS} demo-exp${open ? ' is-open' : ''}${on ? ' is-on' : ''}" data-pexp="${esc(g.id)}|${esc(id)}" title="Bấm để ${tip} ${esc(N[id].ten)}"><span>${esc(N[id].ten)}${sub ? ` (${sub})` : ''}</span><span class="demo-chev">▾</span></a>`;
+      outCha += `<a class="${on ? VALUE_ON : VALUE_CLS} demo-exp${open ? ' is-open' : ''}${on ? ' is-on' : ''}" data-pexp="${esc(g.id)}|${esc(id)}" title="Bấm để ${tip} ${esc(N[id].ten)}"><span>${esc(N[id].ten)}${sub ? ` (${sub})` : ''}</span><span class="demo-chev">▾</span></a>`;
     }
     const o = openExp[g.id];
-    if (o && ids.includes(o)) out += expPanel(o, S);
-    return out;
+    if (o && ids.includes(o)) outCha += expPanel(o, S);
+    const hang = h => h ? '<div style="flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:10px">' + h + '</div>' : '';
+    return hang(out) + hang(outCha);
   }
   function expPanel(id, S) {                                 // khung xổ: mỗi dòng 1 nhóm, nhãn chữ xám đầu dòng; chip đầu dòng nếu nhóm có trang riêng
     const btn = (x, label, cls) => valueBtn(x, S.has(x), false, label, cls);
