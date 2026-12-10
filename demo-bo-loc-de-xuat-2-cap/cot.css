@@ -43,3 +43,15 @@ html.tb-on.tb-ma-loc [data-tbid]:not(.tb-ma-on):not(.tb-ma-in) { opacity: .3; }
 html.tb-on [data-tbm="ten"] { background: #f4ebff !important; border-color: #9e77ed !important; }
 html.tb-on [data-tbm="ten"] .tb-ma { border-color: #9e77ed; color: #6941c6; }
 html.tb-on [data-tbm="cho"] { background: #f0f9ff !important; border-color: #7cd4fd !important; border-style: dashed !important; }
+
+/* bản 2 cấp (10/12): nhãn nhỏ trên chip nói rõ chuyện gì xảy ra, bấm một giá trị thì phần không liên quan mờ đi */
+html.tb-on [data-tbtag]::before { content: attr(data-tbtag); position: absolute; top: -9px; left: 6px; z-index: 3; pointer-events: none; white-space: nowrap;
+  font: 700 10.5px/1 Inter, system-ui, sans-serif; padding: 2px 6px; border-radius: 999px; background: #fff; border: 1px solid #98a2b3; color: #475467; }
+html.tb-on [data-tbm="gop"][data-tbtag]::before { border-color: #f59e0b; color: #b45309; background: #fffaeb; }
+html.tb-on [data-tbm="moi"][data-tbtag]::before { border-color: #12b76a; color: #067647; background: #ecfdf3; }
+html.tb-on [data-tbm="an"][data-tbtag]::before { border-color: #98a2b3; color: #fff; background: #667085; }
+html.tb-on [data-tbm="ten"][data-tbtag]::before { border-color: #9e77ed; color: #6941c6; background: #f4ebff; }
+html.tb-on [data-tbm="cho"][data-tbtag]::before { border-color: #2e90fa; color: #175cd3; background: #eff8ff; }
+html.tb-on .tb-hl[data-tbtag]::before { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+html.tb-on.tb-dim .tb-chip:not(.tb-hl) { opacity: .32; }
+html.tb-on .tb-hl { opacity: 1 !important; box-shadow: 0 0 0 4px rgba(124, 58, 237, .18); }
