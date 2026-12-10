@@ -1,0 +1,159 @@
+<!doctype html>
+<!-- Trang 1 ngành của demo "khai báo bộ lọc 2 cấp" 41 ngành (CAP=2 build-trang-khai-bao-cap-1-41-nganh.py thay chỗ CFG và chỗ MENU).
+     2 cột chép giao diện trang danh mục (iframe, lớp ghi chú cot.js nói chuyện qua postMessage) + bảng order khai báo bên dưới. -->
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bộ lọc đề xuất 2 cấp</title><style>.cols{grid-template-columns:minmax(0,820px)!important;justify-content:center}@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)!important}}</style>
+<style>
+:root { --ink:#101828; --mut:#667085; --line:#e4e7ec; --bg:#eef0f3; --card:#fff; --tim:#6d28d9; color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; padding: 8px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+.top h1 { font-size: 16px; margin: 0; }
+.sp { flex: 1; }
+.btn { font: 600 13.5px Inter, system-ui, sans-serif; border: 1px solid #d0d5dd; background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 12px; cursor: pointer; white-space: nowrap; text-decoration: none; }
+.btn:hover { background: #f9fafb; } .btn.chinh { background: var(--tim); border-color: var(--tim); color: #fff; }
+.tg[aria-pressed="false"] { color: #98a2b3; }
+.leg { display: flex; gap: 4px 14px; flex-wrap: wrap; padding: 8px 16px 0; font-size: 13px; color: #475467; }
+.sw { display: inline-block; width: 22px; height: 14px; border-radius: 5px; border: 1.5px solid #d0d5dd; background: #fff; vertical-align: -2px; margin-right: 5px; }
+.sw.ten { background: #f4ebff; border-color: #9e77ed; } .sw.gop { background: #fff3e0; border-color: #f59e0b; }
+.sw.moi { background: #ecfdf3; border-color: #12b76a; } .sw.cho { background: #f0f9ff; border-color: #7cd4fd; border-style: dashed; }
+.sw.an { background: #f2f4f7; border-color: #c4c8cf; border-style: dashed; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 8px 16px; height: calc(100vh - 92px); min-height: 520px; }
+.col { display: grid; grid-template-rows: auto 1fr; min-width: 0; min-height: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.head { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+.head h2 { margin: 0; font-size: 15px; }
+.stat { font-size: 12.5px; color: var(--mut); white-space: nowrap; } .stat b { font-size: 14px; color: var(--ink); margin-right: 3px; }
+.frame { position: relative; min-height: 0; overflow: hidden; background: #fff; }
+.frame iframe { position: absolute; left: 0; top: 0; border: 0; width: 1200px; transform-origin: 0 0; background: #fff; }
+.order { margin: 8px 16px 40px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.order h2 { font-size: 18px; margin: 0 0 6px; }
+.oh { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.dem { display: flex; gap: 6px; flex-wrap: wrap; }
+.dem button { font: 600 12.5px Inter, system-ui, sans-serif; border: 1px solid #d0d5dd; background: #fff; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.dem button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.bang { overflow: auto; max-height: 78vh; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+thead th { position: sticky; top: 0; background: #f9fafb; z-index: 1; font-size: 12px; color: #475467; white-space: nowrap; }
+td.v { white-space: pre-line; min-width: 90px; max-width: 340px; }
+table { min-width: 1280px; }
+td.v:nth-last-child(3), td.v:nth-last-child(6) { min-width: 220px; }
+tr.nhom td { background: #f4ebff; font-weight: 700; color: #53389e; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 8px; white-space: nowrap; border: 1px solid #d0d5dd; }
+.tag.ten { background: #f4ebff; border-color: #9e77ed; } .tag.gop { background: #fff3e0; border-color: #f59e0b; }
+.tag.moi { background: #ecfdf3; border-color: #12b76a; } .tag.cho { background: #f0f9ff; border-color: #7cd4fd; }
+.tag.an { background: #f2f4f7; border-color: #c4c8cf; } .tag.thu { background: #eff8ff; border-color: #84caff; }
+@media (max-width: 860px) {
+  .cols { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .col { height: 82vh; }
+  .top h1 { font-size: 15px; }
+}
+</style></head><body>
+<div class="top">
+  <h1 id="ten"></h1>
+  <style>.cn{position:relative;display:inline-block;font:600 13.5px Inter,system-ui,sans-serif}.cn input{font:inherit;border:1px solid #d0d5dd;border-radius:8px;padding:5px 26px 5px 8px;width:230px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27%3E%3Cpath d=%27M2 4l4 4 4-4%27 fill=%27none%27 stroke=%27%23667085%27 stroke-width=%271.6%27/%3E%3C/svg%3E") no-repeat right 8px center}.cn input:focus{outline:2px solid #2e90fa;outline-offset:-1px}.cn-p{display:none;position:absolute;z-index:50;top:calc(100% + 4px);left:0;width:280px;max-height:360px;overflow:auto;background:#fff;border:1px solid #d0d5dd;border-radius:8px;box-shadow:0 8px 24px rgba(16,24,40,.14);padding:4px 0}.cn.mo .cn-p{display:block}.cn-g{font-size:11.5px;color:#667085;padding:8px 12px 4px;text-transform:uppercase;letter-spacing:.03em}.cn-i{display:block;padding:6px 12px;color:#101828;text-decoration:none;font-weight:500}.cn-i:hover,.cn-i.cn-chon{background:#eff8ff}.cn-dang{color:#1570ef;font-weight:700}.cn-rong{padding:8px 12px;color:#667085;font-weight:500;display:none}</style><div class="cn"><input type="text" aria-label="Chọn ngành" placeholder="Gõ tên ngành để tìm" autocomplete="off" value="Phần mềm"><div class="cn-p"><div class="cn-g">40 ngành đề xuất</div><a class="cn-i" href="../adapter-sac/">Adapter sạc</a><a class="cn-i" href="../tui-chong-soc/">Balo, túi chống sốc</a><a class="cn-i" href="../ban-phim/">Bàn phím</a><a class="cn-i" href="../camera/">Camera giám sát</a><a class="cn-i" href="../day-dong-ho/">Dây đồng hồ</a><a class="cn-i" href="../gay-tu-suong/">Gậy chụp ảnh, gimbal</a><a class="cn-i" href="../loa-laptop/">Loa</a><a class="cn-i" href="../may-tinh-de-ban/">Máy tính để bàn</a><a class="cn-i" href="../tai-nghe/">Tai nghe</a><a class="cn-i" href="../thiet-bi-mang/">Thiết bị mạng</a><a class="cn-i" href="../tui-dung-airpods/">Túi đựng airpods</a><a class="cn-i" href="../tui-dung-phu-kien/">Túi đựng phụ kiện</a><a class="cn-i" href="../dong-ho-thong-minh/">Đồng hồ thông minh</a><a class="cn-i" href="../dong-ho/">Đồng hồ thời trang</a><a class="cn-i" href="../camera-hanh-trinh-hanh-dong/">Camera hành trình / hành động</a><a class="cn-i" href="../chuot-may-tinh/">Chuột máy tính</a><a class="cn-i" href="../gia-do-dien-thoai/">Giá đỡ điện thoại, máy tính bảng, laptop</a><a class="cn-i" href="../micro-thu-am/">Micro thu âm điện thoại</a><a class="cn-i" href="../man-hinh-may-tinh/">Màn hình máy tính</a><a class="cn-i" href="../den-nang-luong-mat-troi/">Đèn năng lượng mặt trời</a><a class="cn-i" href="../den-dien-den-sac/">Đèn điện, đèn sạc</a><a class="cn-i" href="../op-lung-may-tinh-bang/">Ốp lưng tablet</a><a class="cn-i" href="../op-lung-flipcover/">Ốp lưng đ.thoại</a><a class="cn-i" href="../cap-dien-thoai/">Cáp sạc</a><a class="cn-i" href="../mieng-dan-camera/">Miếng dán Camera</a><a class="cn-i" href="../mieng-lot-chuot/">Miếng lót chuột</a><a class="cn-i" href="../may-in/">Máy in</a><a class="cn-i" href="../may-doc-sach/">Máy đọc sách</a><a class="cn-i" href="../phu-kien-op-lung/">Phụ kiện ốp lưng</a><a class="cn-i" href="../pin/">Pin tiểu</a><a class="cn-i" href="../usb/">Usb</a><a class="cn-i" href="../dien-thoai/">Điện thoại</a><a class="cn-i" href="../mieng-dan-man-hinh/">Dán màn hình</a><a class="cn-i" href="../hub-chuyen-doi/">Hub, cáp hdmi</a><a class="cn-i" href="../may-tinh-bang/">Máy tính bảng</a><a class="cn-i" href="../may-anh/">Máy ảnh</a><a class="cn-i cn-dang" href="../phan-mem/">Phần mềm</a><a class="cn-i" href="../sac-dtdd/">Sạc dự phòng</a><a class="cn-i" href="../the-nho/">Thẻ nhớ</a><a class="cn-i" href="../o-cung-di-dong/">Ổ cứng di động</a><div class="cn-rong">Không có ngành khớp</div></div></div><script>(function(){var b=document.currentScript.previousElementSibling,o=b.querySelector("input"),p=b.querySelector(".cn-p"),r=p.querySelector(".cn-rong"),k=-1;function bd(t){return t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"d").toLowerCase().trim()}function hien(){return [].filter.call(p.querySelectorAll(".cn-i"),function(a){return a.style.display!="none"})}function loc(){var q=bd(o.value),n=0;p.querySelectorAll(".cn-g").forEach(function(g){var c=0,e=g.nextElementSibling;while(e&&e.classList.contains("cn-i")){var ok=!q||bd(e.textContent).indexOf(q)>=0;e.style.display=ok?"":"none";if(ok)c++;e=e.nextElementSibling}g.style.display=c?"":"none";n+=c});r.style.display=n?"none":"block";chon(q?0:-1)}function chon(i){var a=hien();a.forEach(function(x){x.classList.remove("cn-chon")});k=a.length?Math.max(-1,Math.min(i,a.length-1)):-1;if(k>=0){a[k].classList.add("cn-chon");a[k].scrollIntoView({block:"nearest"})}}o.addEventListener("focus",function(){o.select();b.classList.add("mo");loc()});o.addEventListener("input",function(){b.classList.add("mo");loc()});o.addEventListener("keydown",function(e){if(e.key=="ArrowDown"){e.preventDefault();chon(k+1)}else if(e.key=="ArrowUp"){e.preventDefault();chon(k-1)}else if(e.key=="Enter"){var a=hien();if(a[k<0?0:k])location.href=a[k<0?0:k].href}else if(e.key=="Escape"){o.value=o.defaultValue;b.classList.remove("mo");o.blur()}});document.addEventListener("mousedown",function(e){if(!b.contains(e.target)){b.classList.remove("mo");o.value=o.defaultValue}})})();</script>
+  <span class="sp"></span>
+  <button class="btn tg" id="b-gc" aria-pressed="true">Ghi chú</button>
+  <a class="btn chinh" href="#order">Việc cần duyệt</a>
+</div>
+<div class="leg">
+  <span><i class="sw"></i>Giữ</span><span><i class="sw ten"></i>Đổi tên</span><span><i class="sw gop"></i>Gộp</span>
+  <span><i class="sw moi"></i>Giá trị mới</span><span><i class="sw cho"></i>Chuyển bộ lọc</span><span><i class="sw an"></i>Ẩn</span>
+</div>
+<div class="cols">
+  <section class="col" data-ban="cap-2"><div class="head"><h2>Bộ lọc đề xuất (chip ▾ là giá trị cha, bấm để mở)</h2><span data-dem></span></div>
+    <div class="frame"><iframe title="Bộ lọc khai báo 2 cấp"></iframe></div></section>
+</div>
+<section class="order" id="order">
+  <h2>Việc cần duyệt, kèm lý do</h2>
+  <div class="oh" id="tom"></div>
+  <div class="oh"><div class="dem" id="dem"></div><span class="sp"></span><button class="btn" id="b-csv">Tải CSV</button></div>
+  <div class="bang"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+<script>
+const CFG = {"cot": {"cap-2": "../nganh/phan-mem/cot-cap-2.html?v=4a179c6f"}, "dem": {"cap-2": {"bo_loc": 1, "nut": 7}}, "order": [{"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "1", "Nút trên web mới": "Malata", "Giá trị trên web hiện tại": "Malata", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "malata", "Số máy": "1", "Lượt tìm/tháng": "0", "Lý do": "Giữ thứ tự hãng như web (owner 10/12), lượt tìm chỉ để tham khảo", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "2", "Nút trên web mới": "Microsoft", "Giá trị trên web hiện tại": "Microsoft", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "microsoft", "Số máy": "7", "Lượt tìm/tháng": "60", "Lý do": "Giữ thứ tự hãng như web (owner 10/12), lượt tìm chỉ để tham khảo", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "3", "Nút trên web mới": "ESET", "Giá trị trên web hiện tại": "ESET", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "eset", "Số máy": "2", "Lượt tìm/tháng": "0", "Lý do": "Giữ thứ tự hãng như web (owner 10/12), lượt tìm chỉ để tham khảo", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "4", "Nút trên web mới": "Kaspersky", "Giá trị trên web hiện tại": "Kaspersky", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "kaspersky", "Số máy": "9", "Lượt tìm/tháng": "50", "Lý do": "Giữ thứ tự hãng như web (owner 10/12), lượt tìm chỉ để tham khảo", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "5", "Nút trên web mới": "VieON", "Giá trị trên web hiện tại": "VieON", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "vieon", "Số máy": "4", "Lượt tìm/tháng": "0", "Lý do": "Giữ thứ tự hãng như web (owner 10/12), lượt tìm chỉ để tham khảo", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "6", "Nút trên web mới": "Umbalena", "Giá trị trên web hiện tại": "Umbalena", "Đổi gì so với web": "Giữ", "Việc khai báo": "Giữ nguyên", "Địa chỉ trang": "umbalena", "Số máy": "5", "Lượt tìm/tháng": "0", "Lý do": "Giữ thứ tự hãng như web (owner 10/12), lượt tìm chỉ để tham khảo", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "7", "Nút trên web mới": "Galaxy Play", "Giá trị trên web hiện tại": "Galaxy Play", "Đổi gì so với web": "Đổi thứ tự", "Việc khai báo": "Đổi thứ tự: từ vị trí 8 lên 7", "Địa chỉ trang": "galaxy-play", "Số máy": "2", "Lượt tìm/tháng": "0", "Lý do": "Giữ thứ tự hãng như web (owner 10/12), lượt tìm chỉ để tham khảo", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "8", "Nút trên web mới": "Zalo", "Giá trị trên web hiện tại": "Zalo", "Đổi gì so với web": "Đổi thứ tự", "Việc khai báo": "Đổi thứ tự: từ vị trí 9 lên 8", "Địa chỉ trang": "zalo", "Số máy": "5", "Lượt tìm/tháng": "240", "Lý do": "Giữ thứ tự hãng như web (owner 10/12), lượt tìm chỉ để tham khảo", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "9", "Nút trên web mới": "Mango+", "Giá trị trên web hiện tại": "Mango+", "Đổi gì so với web": "Đổi thứ tự", "Việc khai báo": "Đổi thứ tự: từ vị trí 10 lên 9", "Địa chỉ trang": "mango-plus", "Số máy": "5", "Lượt tìm/tháng": "0", "Lý do": "Giữ thứ tự hãng như web (owner 10/12), lượt tìm chỉ để tham khảo", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "10", "Nút trên web mới": "Viettel", "Giá trị trên web hiện tại": "Viettel", "Đổi gì so với web": "Đổi thứ tự", "Việc khai báo": "Đổi thứ tự: từ vị trí 11 lên 10", "Địa chỉ trang": "viettel", "Số máy": "1", "Lượt tìm/tháng": "0", "Lý do": "Giữ thứ tự hãng như web (owner 10/12), lượt tìm chỉ để tham khảo", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "11", "Nút trên web mới": "Vietmap", "Giá trị trên web hiện tại": "Vietmap", "Đổi gì so với web": "Đổi thứ tự", "Việc khai báo": "Đổi thứ tự: từ vị trí 13 lên 11", "Địa chỉ trang": "vietmap", "Số máy": "2", "Lượt tìm/tháng": "10", "Lý do": "Giữ thứ tự hãng như web (owner 10/12), lượt tìm chỉ để tham khảo", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "", "Nút trên web mới": "(không còn nút)", "Giá trị trên web hiện tại": "Airalo", "Đổi gì so với web": "Ẩn", "Việc khai báo": "Hãng eSIM du lịch, trang eSIM đã tách riêng nên bỏ (Minh Nhi 08/12, owner chốt 10/12)", "Địa chỉ trang": "airalo", "Số máy": "2", "Lượt tìm/tháng": "750", "Lý do": "Hãng eSIM du lịch, trang eSIM đã tách riêng nên bỏ (Minh Nhi 08/12, owner chốt 10/12)", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "1", "Bộ lọc trên web mới": "Thương hiệu", "Dòng bộ lọc trên MDM": "Thương hiệu", "Thứ tự nút": "", "Nút trên web mới": "(không còn nút)", "Giá trị trên web hiện tại": "Bluecom", "Đổi gì so với web": "Ẩn", "Việc khai báo": "Hãng eSIM du lịch, trang eSIM đã tách riêng nên bỏ (Minh Nhi 08/12, owner chốt 10/12)", "Địa chỉ trang": "bluecom", "Số máy": "132", "Lượt tìm/tháng": "0", "Lý do": "Hãng eSIM du lịch, trang eSIM đã tách riêng nên bỏ (Minh Nhi 08/12, owner chốt 10/12)", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "2", "Bộ lọc trên web mới": "Loại phần mềm/Ứng dụng", "Dòng bộ lọc trên MDM": "Loại phần mềm/Ứng dụng", "Thứ tự nút": "1", "Nút trên web mới": "Windows", "Giá trị trên web hiện tại": "Windows", "Đổi gì so với web": "Đổi thứ tự", "Việc khai báo": "Đổi thứ tự: từ vị trí 6 lên 1", "Địa chỉ trang": "windows", "Số máy": "2", "Lượt tìm/tháng": "23.870", "Lý do": "Xếp thứ 1, web đang để thứ 6: 23.870 lượt tìm/tháng, nhiều lượt tìm nhất bộ lọc", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "2", "Bộ lọc trên web mới": "Loại phần mềm/Ứng dụng", "Dòng bộ lọc trên MDM": "Loại phần mềm/Ứng dụng", "Thứ tự nút": "2", "Nút trên web mới": "Diệt Virus", "Giá trị trên web hiện tại": "Diệt Virus", "Đổi gì so với web": "Đổi thứ tự", "Việc khai báo": "Đổi thứ tự: từ vị trí 3 lên 2", "Địa chỉ trang": "diet-virus", "Số máy": "11", "Lượt tìm/tháng": "3.610", "Lý do": "Xếp thứ 2, web đang để thứ 3: 3.610 lượt tìm/tháng, nhiều hơn Office (1.740) đứng sau nó", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "2", "Bộ lọc trên web mới": "Loại phần mềm/Ứng dụng", "Dòng bộ lọc trên MDM": "Loại phần mềm/Ứng dụng", "Thứ tự nút": "3", "Nút trên web mới": "Office", "Giá trị trên web hiện tại": "Office", "Đổi gì so với web": "Đổi thứ tự", "Việc khai báo": "Đổi thứ tự: từ vị trí 1 xuống 3", "Địa chỉ trang": "microsoft-office", "Số máy": "5", "Lượt tìm/tháng": "1.740", "Lý do": "Xếp thứ 3, web đang để thứ 1: 1.740 lượt tìm/tháng, ít hơn Diệt Virus (3.610) đứng trước nó", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "2", "Bộ lọc trên web mới": "Loại phần mềm/Ứng dụng", "Dòng bộ lọc trên MDM": "Loại phần mềm/Ứng dụng", "Thứ tự nút": "4", "Nút trên web mới": "Loại phần mềm/Ứng dụng khác", "Giá trị trên web hiện tại": "(web chưa có)", "Đổi gì so với web": "Giá trị mới, làm cha", "Việc khai báo": "Tạo giá trị Loại phần mềm/Ứng dụng khác (giá trị cha, không gắn máy)\nChọn Filter cha = Loại phần mềm/Ứng dụng khác cho 3 giá trị bên dưới\nGiữ nguyên máy và trang của các giá trị con", "Địa chỉ trang": "", "Số máy": "19", "Lượt tìm/tháng": "290", "Lý do": "Chưa đạt mốc 1.000 lượt: gộp 3 giá trị Giải trí (280), Vietmap (10), Galaxy Play (0)", "Trạng thái duyệt": "", "Filter cha": ""}, {"Thứ tự bộ lọc": "2", "Bộ lọc trên web mới": "Loại phần mềm/Ứng dụng", "Dòng bộ lọc trên MDM": "Loại phần mềm/Ứng dụng", "Thứ tự nút": "4.1", "Nút trên web mới": "Giải trí", "Giá trị trên web hiện tại": "Giải trí", "Đổi gì so với web": "Đặt làm giá trị con", "Việc khai báo": "Giữ Giải trí\nChọn Filter cha = Loại phần mềm/Ứng dụng khác", "Địa chỉ trang": "", "Số máy": 15, "Lượt tìm/tháng": "280", "Lý do": "Đặt dưới nút cha Loại phần mềm/Ứng dụng khác, mở ra khi khách bấm cha: riêng Giải trí chỉ 280 lượt tìm/tháng, dưới mốc 1.000 lượt nên không hiện riêng ở màn hình đầu", "Trạng thái duyệt": "", "Filter cha": "Loại phần mềm/Ứng dụng khác"}, {"Thứ tự bộ lọc": "2", "Bộ lọc trên web mới": "Loại phần mềm/Ứng dụng", "Dòng bộ lọc trên MDM": "Loại phần mềm/Ứng dụng", "Thứ tự nút": "4.2", "Nút trên web mới": "Vietmap", "Giá trị trên web hiện tại": "Vietmap", "Đổi gì so với web": "Đặt làm giá trị con", "Việc khai báo": "Giữ Vietmap\nChọn Filter cha = Loại phần mềm/Ứng dụng khác", "Địa chỉ trang": "", "Số máy": 2, "Lượt tìm/tháng": "10", "Lý do": "Đặt dưới nút cha Loại phần mềm/Ứng dụng khác, mở ra khi khách bấm cha: riêng Vietmap chỉ 10 lượt tìm/tháng, dưới mốc 1.000 lượt nên không hiện riêng ở màn hình đầu", "Trạng thái duyệt": "", "Filter cha": "Loại phần mềm/Ứng dụng khác"}, {"Thứ tự bộ lọc": "2", "Bộ lọc trên web mới": "Loại phần mềm/Ứng dụng", "Dòng bộ lọc trên MDM": "Loại phần mềm/Ứng dụng", "Thứ tự nút": "4.3", "Nút trên web mới": "Galaxy Play", "Giá trị trên web hiện tại": "Galaxy Play", "Đổi gì so với web": "Đặt làm giá trị con", "Việc khai báo": "Giữ Galaxy Play\nChọn Filter cha = Loại phần mềm/Ứng dụng khác", "Địa chỉ trang": "", "Số máy": 2, "Lượt tìm/tháng": "0", "Lý do": "Đặt dưới nút cha Loại phần mềm/Ứng dụng khác, mở ra khi khách bấm cha: riêng Galaxy Play chỉ 0 lượt tìm/tháng, dưới mốc 1.000 lượt nên không hiện riêng ở màn hình đầu", "Trạng thái duyệt": "", "Filter cha": "Loại phần mềm/Ứng dụng khác"}, {"Thứ tự bộ lọc": "2", "Bộ lọc trên web mới": "Loại phần mềm/Ứng dụng", "Dòng bộ lọc trên MDM": "Loại phần mềm/Ứng dụng", "Thứ tự nút": "", "Nút trên web mới": "(không còn nút)", "Giá trị trên web hiện tại": "eSIM du lịch", "Đổi gì so với web": "Ẩn", "Việc khai báo": "eSIM du lịch đã tách thành trang riêng nên bỏ khỏi bộ lọc phần mềm (Minh Nhi 08/12, owner chốt 10/12)", "Địa chỉ trang": "esim-du-lich", "Số máy": "135", "Lượt tìm/tháng": "41.010", "Lý do": "eSIM du lịch đã tách thành trang riêng nên bỏ khỏi bộ lọc phần mềm (Minh Nhi 08/12, owner chốt 10/12)", "Trạng thái duyệt": "", "Filter cha": ""}], "cols": ["Thứ tự bộ lọc", "Bộ lọc trên web mới", "Dòng bộ lọc trên MDM", "Thứ tự nút", "Nút trên web mới", "Giá trị trên web hiện tại", "Đổi gì so với web", "Việc khai báo", "Địa chỉ trang", "Số máy", "Lượt tìm/tháng", "Lý do", "Trạng thái duyệt", "Filter cha"], "hien": ["Bộ lọc trên web mới", "Thứ tự nút", "Nút trên web mới", "Filter cha", "Giá trị trên web hiện tại", "Đổi gì so với web", "Lý do", "Việc khai báo", "Lượt tìm/tháng", "Số máy", "Trạng thái duyệt", "Địa chỉ trang"], "ten": "Phần mềm", "tom": [["177", "máy trên web (03/12)"], ["1.000", "lượt tìm/tháng là mốc chuẩn ngành"], ["15", "dòng có việc khai báo"], ["1", "giá trị cha (chip ▾)"]], "ten_csv": "order-khai-bao-bo-loc-phan-mem-cap-2.csv", "nhom_dong": {}, "tong": {"Giữ": 6, "Đổi thứ tự": 8, "Ẩn": 3, "Giá trị mới, làm cha": 1, "Đặt làm giá trị con": 3}};
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+$('#ten').textContent = `Bộ lọc ${CFG.ten}: đề xuất 2 cấp`; document.title = `Bộ lọc ${CFG.ten} đề xuất 2 cấp`;
+$('#tom').innerHTML = CFG.tom.map(([b, t]) => `<span class="stat"><b>${esc(b)}</b>${esc(t)}</span>`).join(' ');
+
+/* ---------- 2 cột: phóng bảng Lọc vừa bề ngang cột, chuyển lệnh chọn giữa 2 cột ---------- */
+const frames = $$('.col iframe');
+let notesOn = true;
+const send = (f, m) => f.contentWindow && f.contentWindow.postMessage(Object.assign({ tb: 1 }, m), '*');
+const rong = new Map(), popw = new Map();
+function layout() {
+  for (const f of frames) {
+    const box = f.parentElement, w = box.clientWidth, h = box.clientHeight;
+    if (!w) continue;
+    const pw = Math.round(Math.min(720, Math.max(440, w / 0.85 - 40)) / 20) * 20;
+    if (popw.get(f) !== pw) { popw.set(f, pw); send(f, { type: 'pop', w: pw }); }
+    const W0 = rong.get(f) || pw + 40, s = Math.min(w / W0, 1.3);
+    f.style.width = W0 + 'px';
+    f.style.left = Math.max(0, (w - W0 * s) / 2) + 'px';
+    f.style.transform = `scale(${s})`;
+    f.style.height = Math.ceil(h / s) + 'px';
+    send(f, { type: 'k', k: Math.min(2.6, Math.max(1, 1 / s)).toFixed(3) });
+  }
+}
+addEventListener('resize', layout);
+addEventListener('message', e => {
+  const m = e.data; if (!m || !m.tb) return;
+  const src = frames.find(f => f.contentWindow === e.source); if (!src) return;
+  if (m.type === 'san-sang') { popw.delete(src); layout(); send(src, { type: 'ghi-chu', on: notesOn }); return; }
+  if (['chon', 'nhom', 'bo'].includes(m.type)) frames.forEach(f => send(f, m));
+  else if (m.type === 'rong' && rong.get(src) !== m.w) { rong.set(src, m.w); layout(); }
+});
+for (const col of $$('.col')) {
+  const b = col.dataset.ban, d = CFG.dem[b];
+  col.querySelector('[data-dem]').innerHTML = `<span class="stat"><b>${d.bo_loc}</b>bộ lọc</span> <span class="stat"><b>${d.nut}</b>nút</span> <span class="stat">+ Thương hiệu</span>`;
+  col.querySelector('iframe').src = CFG.cot[b];
+}
+$('#b-gc').addEventListener('click', e => {
+  notesOn = !notesOn; e.currentTarget.setAttribute('aria-pressed', notesOn);
+  frames.forEach(f => send(f, { type: 'ghi-chu', on: notesOn }));
+});
+requestAnimationFrame(layout);
+
+/* ---------- bảng order ---------- */
+const MAU = t => /^Đổi tên/.test(t) ? 'ten' : /gộp|Gộp/.test(t) ? 'gop' : /^Giá trị mới/.test(t) ? 'moi' : /^Chuyển/.test(t) ? 'cho'
+  : /^Ẩn/.test(t) ? 'an' : /^Đổi thứ tự/.test(t) ? 'thu' : '';
+const HIEN = CFG.hien;
+let loc = 'viec';
+function veBang() {
+  const nhom = { tat: 'Tất cả', viec: 'Chỉ dòng có việc' };
+  const dem = {}; CFG.order.forEach(r => { dem[r['Đổi gì so với web']] = (dem[r['Đổi gì so với web']] || 0) + 1; });
+  const soViec = CFG.order.filter(r => r['Đổi gì so với web'] !== 'Giữ' && !/^Giữ/.test(r['Đổi gì so với web'])).length;
+  $('#dem').innerHTML = `<button data-l="viec" class="${loc === 'viec' ? 'on' : ''}">Có việc (${soViec})</button>` +
+    `<button data-l="tat" class="${loc === 'tat' ? 'on' : ''}">Tất cả (${CFG.order.length})</button>` +
+    Object.entries(dem).map(([k, v]) => `<button data-l="${esc(k)}" class="${loc === k ? 'on' : ''}">${esc(k)} (${v})</button>`).join('');
+  $('#th').innerHTML = HIEN.map(c => `<th>${esc(c.replace('Bộ lọc trên web mới', 'Bộ lọc').replace('Thứ tự nút', 'Thứ tự'))}</th>`).join('');
+  const rows = CFG.order.filter(r => loc === 'tat' ? true : loc === 'viec' ? !/^Giữ/.test(r['Đổi gì so với web']) : r['Đổi gì so với web'] === loc);
+  let cu = '', out = '';
+  for (const r of rows) {
+    if (r['Bộ lọc trên web mới'] !== cu) {
+      cu = r['Bộ lọc trên web mới'];
+      const dw = CFG.nhom_dong[cu] || r['Dòng bộ lọc trên MDM'];
+      out += `<tr class="nhom"><td colspan="${HIEN.length}">${esc(cu)}${dw !== cu ? ` <span style="font-weight:500;color:#6941c6">(trên MDM: ${esc(dw)})</span>` : ''}</td></tr>`;
+    }
+    out += '<tr>' + HIEN.map(c => {
+      const v = r[c] ?? '';
+      if (c === 'Đổi gì so với web') return `<td><span class="tag ${MAU(v)}">${esc(v)}</span></td>`;
+      return `<td class="v">${esc(c === 'Bộ lọc trên web mới' ? '' : v)}</td>`;
+    }).join('') + '</tr>';
+  }
+  $('#tb').innerHTML = out;
+}
+$('#dem').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { loc = b.dataset.l; veBang(); } });
+$('#b-csv').addEventListener('click', () => {
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = '﻿' + [CFG.cols.map(q).join(','), ...CFG.order.map(r => CFG.cols.map(c => q(r[c])).join(','))].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = CFG.ten_csv; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+veBang();
+</script>
+</body></html>
