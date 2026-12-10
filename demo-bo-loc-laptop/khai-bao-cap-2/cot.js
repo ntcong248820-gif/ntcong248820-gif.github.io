@@ -41,6 +41,7 @@
   /* ---------- tô chip sau mỗi lần demo vẽ lại ---------- */
   const IMG = src => `<div class="w-full h-auto overflow-hidden relative" style="height: 40px; width: 40px;"><img width="40" height="40" alt="" loading="lazy" class="object-contain" src="${src}" style="width: 40px; height: 40px;"></div>`;
   const ghi = id => TB.chip[id];
+  const CO_W = Object.values(TB.chip).some(c => c.w);   // chip có danh sách giá trị web gốc (bản 41 ngành); Laptop thì không
   const nhomByTen = Object.fromEntries(TB.nhom.map((g, i) => [g.ten, i]));
   let maLoc = null;                                     // mã luật đang lọc (bấm ở bảng luật trang ngoài)
   function decorate() { decorate0(); applyMa(); }
@@ -78,6 +79,7 @@
       const g = ghi(id); if (!g) continue;
       el.dataset.tbid = id;
       el.classList.add('tb-chip');
+      if (g.tag) el.dataset.tbtag = g.tag;                       // nhãn nhỏ trên chip: xoá, gộp, đổi tên, chuyển, đổi chỗ...
       if (g.m) el.dataset.tbm = g.m;
       if (g.lt != null) el.insertAdjacentHTML('beforeend', `<i class="tb-ma${g.it ? ' it' : ''}">${g.lt}</i>`);   // số ở góc = lượt tìm/tháng
       if (g.anh && !el.querySelector('img')) el.insertAdjacentHTML('afterbegin', IMG(g.anh));
@@ -181,11 +183,18 @@
     const hs = new Set(hit);
     return hit.filter(id => !N[id].con.some(c => hs.has(c)));
   }
+  function matchW(ws) {                                  // chip có chứa ít nhất 1 giá trị web gốc đang chọn (không còn khớp theo tên)
+    const s = new Set(ws);
+    const hit = Object.keys(TB.chip).filter(id => N[id] && (TB.chip[id].w || []).some(k => s.has(k)));
+    const hs = new Set(hit);
+    return hit.filter(id => !N[id].con.some(c => hs.has(c)));
+  }
   function topOf(id) { while (N[id].cha) id = N[id].cha; return id; }
   function isAnc(a, id) { for (let c = N[id].cha; c; c = N[c].cha) if (c === a) return true; return false; }
   function applySel() {
     $$('.tb-hl').forEach(x => x.classList.remove('tb-hl'));
     $$('.tb-hl-g').forEach(x => x.classList.remove('tb-hl-g'));
+    root.classList.toggle('tb-dim', CO_W && !!sel && !sel.nhom && !!sel.ids && sel.ids.length > 0 && notesOn);
     if (!sel || !notesOn) return;
     if (sel.nhom) { const bl = findBlock(sel.keys); if (bl) bl.classList.add('tb-hl-g'); return; }
     for (const id of sel.ids) $$(`#demo-pbody [data-tbid="${CSS.escape(id)}"]`).forEach(x => x.classList.add('tb-hl'));
@@ -203,7 +212,7 @@
   }
   function onChon(m) {
     ensureOpen(); decorate();
-    const ids = deepestMatches(m.keys, m.ten);
+    const ids = Array.isArray(m.w) ? matchW(m.w) : deepestMatches(m.keys, m.ten);
     const mine = m.ban === BAN;
     if (!mine) openFor(ids); else if (m.id && !$(`#demo-pbody [data-tbid="${CSS.escape(m.id)}"]`)) openFor([m.id]);
     sel = { keys: m.keys, ids: mine && m.id ? [m.id, ...ids.filter(x => x !== m.id)] : ids };
@@ -215,15 +224,34 @@
       const el = $(`#demo-pbody [data-tbid="${CSS.escape(firstId)}"]`);
       const bl = el.closest('[data-tbg]');
       if (bl && !mine) alignTo(blockKeys(bl), m.rel);   // cột vừa bấm đứng yên
-      // cột vừa bấm là đang lọc: không ghim ghi chú để khỏi đè lên khung vừa mở; cột kia mới ghim
-      pinFor = mine ? null : { sel: `#demo-pbody [data-tbid="${CSS.escape(firstId)}"]`, text: ghi(firstId).cau };
+      pinFor = null;                                    // lời giải thích nằm ở khung phía trên cột (baoGT), không ghim bong bóng đè lên chip
     } else {
       pinFor = null;
       if (m.nhomKeys && !mine) alignTo(m.nhomKeys, m.rel);
     }
     hideHover();
+    baoGT(giaiThichChon(m, mine));
     setTimeout(placePin, 30); setTimeout(placePin, 700);
   }
+  const catDong = (a, n) => a.length > n ? [...a.slice(0, n), `… và ${a.length - n} dòng nữa`] : a;
+  function giaiThichChon(m, mine) {                     // nội dung khung giải thích của cột này sau khi bấm
+    if (mine) {
+      const c = ghi(m.id); if (!c || !c.ex) return null;
+      return { tieu: c.tieu || m.nhan, mau: c.m || '', dong: c.ex.split('\n'), ly: c.ly || '' };
+    }
+    const ids = sel ? sel.ids : [];
+    if (!ids.length) return { tieu: 'Không có giá trị tương ứng ở cột này', mau: m.vm || '', dong: [m.vang || 'Không có giá trị nào ở cột này ứng với giá trị vừa bấm.'], ly: m.vly || '' };
+    const dong = [], nhieu = ids.length > 1;
+    for (const id of ids) {
+      const c = ghi(id) || {}, ex = (c.ex || '').split('\n');
+      if (nhieu) dong.push(`${N[id].ten}: ${ex[0] || ''}`);
+      else dong.push(...ex);                              // chỉ 1 giá trị tương ứng thì kể đủ, nhiều thì mỗi giá trị 1 dòng
+    }
+    const c0 = ghi(ids[0]) || {};
+    return { tieu: m.tt || (nhieu ? `${ids.length} giá trị tương ứng` : (c0.tieu || 'Giá trị tương ứng')), mau: nhieu ? '' : (c0.m || ''),
+             dong: catDong(dong, 6), ly: nhieu ? '' : (c0.ly || '') };
+  }
+  function baoGT(g) { post(g ? { type: 'giai-thich', ...g } : { type: 'giai-thich', hint: true }); }
   function onNhom(m) {
     ensureOpen(); decorate();
     sel = { nhom: true, keys: m.keys };
@@ -234,10 +262,14 @@
       const g = bl.dataset.tbg === 'th' ? null : TB.nhom[+bl.dataset.tbg];
       pinFor = g && g.cau ? { sel: `#demo-pbody [data-tbg="${bl.dataset.tbg}"] > p`, text: g.cau } : null;
     } else pinFor = null;
+    const gn = bl ? (bl.dataset.tbg === 'th' ? TB.th_cau : (TB.nhom[+bl.dataset.tbg] || {}).cau) : '';
+    baoGT({ tieu: bl ? ($('p', bl).textContent.trim()) : (m.nhan || 'Bộ lọc'), mau: '', dong: (gn || 'Không có bộ lọc tương ứng ở cột này').split('\n'), ly: '' });
     hideHover(); setTimeout(placePin, 30); setTimeout(placePin, 700);
   }
-  function clearSel() { sel = null; pinFor = null; applySel(); placePin(); }
+  function clearSel() { sel = null; pinFor = null; applySel(); placePin(); baoGT(null); }
 
+  const msgChon = (id, bl) => { const g = ghi(id); return { type: 'chon', keys: g.k, w: g.grp || g.w, id, ma: g.ma || [], cau: g.cau || '', nhan: N[id].ten, ten: N[id].ten.toLowerCase(),
+    tt: g.tt, vang: g.vang, vm: g.vm, vly: g.ly, nhomKeys: bl ? blockKeys(bl) : null, rel: bl ? relOf(bl) : null }; };
   document.addEventListener('click', e => {
     if (!notesOn || !e.isTrusted) return;
     const h = e.target.closest('#demo-pbody [data-tbg] > p');
@@ -248,13 +280,13 @@
     if (c && c.dataset.tbid) {
       if (c.className.includes('!border-blue-5')) return post({ type: 'bo' });   // đang chọn: bấm là bỏ chọn, thôi tô
       const bl = c.closest('[data-tbg]');
-      return post({ type: 'chon', keys: ghi(c.dataset.tbid).k, id: c.dataset.tbid, ma: ghi(c.dataset.tbid).ma || [], cau: ghi(c.dataset.tbid).cau || '', nhan: N[c.dataset.tbid].ten, ten: N[c.dataset.tbid].ten.toLowerCase(), nhomKeys: bl ? blockKeys(bl) : null, rel: bl ? relOf(bl) : null });
+      return post(msgChon(c.dataset.tbid, bl));
     }
     const x = e.target.closest('#demo-pbody [data-pexp]');
     if (x && x.dataset.tbid) {
       if (x.classList.contains('is-open')) { post({ type: 'bo' }); return; }
       const bl = x.closest('[data-tbg]');
-      return post({ type: 'chon', keys: ghi(x.dataset.tbid).k, id: x.dataset.tbid, ma: ghi(x.dataset.tbid).ma || [], cau: ghi(x.dataset.tbid).cau || '', nhan: N[x.dataset.tbid].ten, ten: N[x.dataset.tbid].ten.toLowerCase(), nhomKeys: bl ? blockKeys(bl) : null, rel: bl ? relOf(bl) : null });
+      return post(msgChon(x.dataset.tbid, bl));
     }
     if (e.target.closest('#demo-pbody') && !e.target.closest('a,button,input')) post({ type: 'bo' });
   }, true);
