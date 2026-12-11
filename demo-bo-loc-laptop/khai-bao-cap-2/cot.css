@@ -47,3 +47,38 @@ html.tb-on [data-tbm="cho"] { background: #f0f9ff !important; border-color: #7cd
 /* bản 2 cấp: không vẽ nhãn chữ trên chip (owner 11/12: nhãn che số lượt tìm, màu ô đã đủ hiểu); bấm một giá trị thì phần không liên quan mờ đi */
 html.tb-on.tb-dim .tb-chip:not(.tb-hl) { opacity: .32; }
 html.tb-on .tb-hl { opacity: 1 !important; box-shadow: 0 0 0 4px rgba(124, 58, 237, .18); }
+
+/* khung ghi chú chuẩn khi rê chuột vào một giá trị (owner 11/12): nền sáng, viền trái theo dạng việc, mỗi ý một dòng */
+.tb-bub.nb { white-space: normal; background: #fff; color: #101828; border: 1px solid #d0d5dd; border-left: calc(6px * var(--k)) solid var(--nc, #98a2b3);
+  max-width: calc(360px * var(--k)); font-weight: 500; line-height: 1.4; }
+.tb-bub.nb[data-m="moi"] { --nc: #12b76a; }
+.tb-bub.nb[data-m="gop"] { --nc: #f59e0b; }
+.tb-bub.nb[data-m="ten"] { --nc: #9e77ed; }
+.tb-bub.nb[data-m="cho"] { --nc: #7cd4fd; }
+.tb-bub.nb[data-m="an"] { --nc: #98a2b3; }
+.tb-bub.nb[data-m="nh"] { --nc: #2e90fa; }
+.tb-bub.nb span, .tb-bub.nb b, .tb-bub.nb em { font-size: inherit; }
+.nb-d { display: inline-block; font-weight: 700; font-size: .86em; padding: .08em .65em; border-radius: 999px; background: #f2f4f7; color: #475467; margin: 0 .5em .25em 0; }
+.tb-bub.nb[data-m="moi"] .nb-d { background: #ecfdf3; color: #067647; }
+.tb-bub.nb[data-m="gop"] .nb-d { background: #fff3e0; color: #b45309; }
+.tb-bub.nb[data-m="ten"] .nb-d { background: #f4ebff; color: #6941c6; }
+.tb-bub.nb[data-m="cho"] .nb-d { background: #f0f9ff; color: #026aa2; }
+.tb-bub.nb[data-m="an"] .nb-d { background: #f2f4f7; color: #475467; }
+.tb-bub.nb[data-m="nh"] .nb-d { background: #eff8ff; color: #175cd3; }
+.nb-t { font-weight: 700; }
+.nb-r { display: block; margin-top: .25em; }
+.nb-r b { font-weight: 700; }
+.nb-r em, .nb-li em { font-style: italic; color: #344054; }
+.nb-li { display: block; margin-top: .1em; padding-left: 1.1em; text-indent: -.7em; }
+.nb-li::before { content: "– "; color: #98a2b3; }
+.nb-kw { display: block; margin-top: .35em; padding: .3em .6em; background: #f9fafb; border: 1px solid #eaecf0; border-radius: .5em; }
+.nb-kw > b { display: block; font-weight: 700; margin-bottom: .1em; }
+.nb-k { display: flex; justify-content: space-between; gap: 1em; }
+.nb-k em { font-style: italic; }
+.nb-k i { font-style: normal; font-weight: 700; color: #475467; }
+.nb-more { display: block; color: #667085; font-size: .9em; margin-top: .1em; }
+.nb-ly { display: block; margin-top: .15em; padding-left: 1.1em; font-style: italic; color: #475467; }
+.nb-u { font-weight: 700; }
+.nb-u[data-u="Cao"] { color: #067647; }
+.nb-u[data-u="Trung bình"] { color: #b45309; }
+.nb-u[data-u="Thấp"] { color: #667085; }
