@@ -153,12 +153,47 @@
     const r = el.getBoundingClientRect(), b = pbody(), br = b ? b.getBoundingClientRect() : { top: 0, bottom: innerHeight };
     if (r.bottom < br.top || r.top > br.bottom) { bub.classList.remove('show'); return; }
     bub.classList.add('show');
+    bub.style.fontSize = ''; bub.dataset.s = '';                                             // khung ghi chú cao hơn khung nhìn thì thu chữ lại cho vừa (không bao giờ bị cắt đầu)
+    for (let i = 0; i < 3 && bub.classList.contains('nb') && bub.offsetHeight > innerHeight - 12; i++) {
+      const ratio = Math.max(.55, (innerHeight - 12) / bub.offsetHeight * (i ? .97 : 1));
+      bub.style.fontSize = `calc(13.5px * var(--k) * ${(ratio * (+bub.dataset.s || 1)).toFixed(3)})`; bub.dataset.s = (ratio * (+bub.dataset.s || 1)).toFixed(3);
+    }
     const w = bub.offsetWidth, h = bub.offsetHeight, gap = 8 * (+getComputedStyle(root).getPropertyValue('--k') || 2);
     let x = Math.min(Math.max(6, r.left), innerWidth - w - 6), y = r.bottom + gap;
     if (y + h > innerHeight - 4) y = r.top - gap - h;
+    y = Math.max(4, Math.min(y, innerHeight - h - 4));                  // khung ghi chú dài không tràn ra khỏi màn hình
     bub.style.left = x + 'px'; bub.style.top = y + 'px';
   }
-  function showHover(el, text) { if (!notesOn || !text) return; hov.textContent = text; place(hov, el); }
+  /* Khung ghi chú chuẩn (owner 11/12): mỗi ý một dòng, tên trường in đậm, ví dụ in nghiêng, từ khoá thành khối riêng.
+     Chỉ vẽ trường có dữ liệu. Mọi chữ đưa vào đều qua esc(). */
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const so = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  function noteHtml(n) {
+    const r = (l, v) => v ? `<span class="nb-r"><b>${l}:</b> ${v}</span>` : '';
+    const li = a => (a || []).map(x => `<span class="nb-li">${esc(x)}</span>`).join('');
+    let h = `<span class="nb-d">${esc(n.d)}</span><b class="nb-t">${esc(n.t)}</b>`;
+    if (n.hd && n.hd.length) h += `<span class="nb-r"><b>Hành động:</b></span>` + li(n.hd);
+    if (n.ds && n.ds.length) h += `<span class="nb-r"><b>Ở bản đề xuất:</b></span>` + li(n.ds);
+    const lt0 = String(n.lt || '').split('\n');
+    h += r('Lượt tìm', n.lt && esc(lt0[0])) + lt0.slice(1).map(x => `<span class="nb-ly">${esc(x)}</span>`).join('');
+    if (n.kw && n.kw.length)
+      h += `<span class="nb-kw"><b>Từ khoá nổi bật</b>` + n.kw.map(k => `<span class="nb-k"><em>${esc(k[0])}</em><i>${so(k[1])}</i></span>`).join('')
+        + (n.kwn ? `<span class="nb-more">và ${so(n.kwn)} từ khoá nữa</span>` : '') + `</span>`;
+    h += r('Máy TGDĐ', n.may && (esc(n.may) + (n.vd && n.vd.length ? `, ví dụ <em>${n.vd.map(esc).join(', ')}</em>` : '')));
+    h += r('Nguồn trên web', n.web && esc(n.web));
+    h += r('Vị trí', n.vt && esc(n.vt));
+    if (n.ly && n.ly.length) h += `<span class="nb-r"><b>Lý do:</b></span>` + n.ly.map(x => `<span class="nb-ly">${esc(x)}</span>`).join('');
+    h += r('Trạng thái', n.tt && esc(n.tt));
+    h += r('Ưu tiên', n.uu && `<span class="nb-u" data-u="${esc(n.uu)}">${esc(n.uu)}</span>`);
+    h += r('Cần kiểm trước', n.kiem && esc(n.kiem));
+    return h;
+  }
+  function showHover(el, text, note) {
+    if (!notesOn || !(text || note)) return;
+    if (note) { hov.innerHTML = noteHtml(note); hov.dataset.m = note.m || ''; hov.classList.add('nb'); }
+    else { hov.textContent = text; delete hov.dataset.m; hov.classList.remove('nb'); }
+    place(hov, el);
+  }
   function hideHover() { hov.classList.remove('show'); }
   function pinEl() { return pinFor && $(pinFor.sel); }
   function placePin() { if (!pinFor) { pin.classList.remove('show'); return; } pin.textContent = pinFor.text; place(pin, pinEl()); }
@@ -167,7 +202,7 @@
     const hb = e.target.closest('#demo-pbody [data-tbh]');
     if (hb) return showHover(hb, ((TB.hang || [])[+hb.dataset.tbh] || {}).cau);
     const c = e.target.closest('#demo-pbody [data-tbid]');
-    if (c) return showHover(c, (ghi(c.dataset.tbid) || {}).cau);
+    if (c) { const g = ghi(c.dataset.tbid) || {}; return showHover(c, g.cau, g.note); }
     const h = e.target.closest('#demo-pbody [data-tbg] > p');
     if (h) { const g = h.parentElement.dataset.tbg === 'th' ? { cau: TB.th_cau } : TB.nhom[+h.parentElement.dataset.tbg]; return showHover(h, g && g.cau); }
     hideHover();
@@ -236,7 +271,8 @@
   const catDong = (a, n) => a.length > n ? [...a.slice(0, n), `… và ${a.length - n} dòng nữa`] : a;
   function giaiThichChon(m, mine) {                     // nội dung khung giải thích của cột này sau khi bấm
     if (mine) {
-      const c = ghi(m.id); if (!c || !c.ex) return null;
+      const c = ghi(m.id); if (!c || !(c.ex || c.note)) return null;
+      if (c.note) return { html: noteHtml(c.note), mau: c.note.m || c.m || '' };   // cùng khung ghi chú với lúc rê chuột
       return { tieu: c.tieu || m.nhan, mau: c.m || '', dong: c.ex.split('\n'), ly: c.ly || '' };
     }
     const ids = sel ? sel.ids : [];
@@ -248,6 +284,7 @@
       else dong.push(...ex);                              // chỉ 1 giá trị tương ứng thì kể đủ, nhiều thì mỗi giá trị 1 dòng
     }
     const c0 = ghi(ids[0]) || {};
+    if (!nhieu && c0.note) return { html: noteHtml(c0.note), mau: c0.note.m || c0.m || '' };
     return { tieu: m.tt || (nhieu ? `${ids.length} giá trị tương ứng` : (c0.tieu || 'Giá trị tương ứng')), mau: nhieu ? '' : (c0.m || ''),
              dong: catDong(dong, 6), ly: nhieu ? '' : (c0.ly || '') };
   }
@@ -269,7 +306,7 @@
   function clearSel() { sel = null; pinFor = null; applySel(); placePin(); baoGT(null); }
 
   const msgChon = (id, bl) => { const g = ghi(id); return { type: 'chon', keys: g.k, w: g.grp || g.w, id, ma: g.ma || [], cau: g.cau || '', nhan: N[id].ten, ten: N[id].ten.toLowerCase(),
-    tt: g.tt, vang: g.vang, vm: g.vm, vly: g.ly, nhomKeys: bl ? blockKeys(bl) : null, rel: bl ? relOf(bl) : null }; };
+    tt: g.tt, vang: g.vang, vm: g.vm, vly: g.note && g.note.ly ? g.note.ly.join('\n') : (g.note ? '' : g.ly), nhomKeys: bl ? blockKeys(bl) : null, rel: bl ? relOf(bl) : null }; };
   document.addEventListener('click', e => {
     if (!notesOn || !e.isTrusted) return;
     const h = e.target.closest('#demo-pbody [data-tbg] > p');
