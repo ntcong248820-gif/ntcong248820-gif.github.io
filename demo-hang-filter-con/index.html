@@ -279,6 +279,7 @@ function chonHang(s,h){
 function boChip(s,l,i){
   if(l==='h')chonHang(s,+i);
   else if(l==='d')s.dong=s.dong.filter(d=>d.join('-')!==i);
+  else if(V[i].cha)chonGiaTri(s,i);
   else s.val=s.val.filter(x=>x!==i);
 }
 const dsChip=s=>[...s.hang.map(h=>['h',h,H[h].ten]),...s.dong.map(d=>['d',d.join('-'),H[d[0]].dong[d[1]].ten]),...s.val.slice().sort((a,b)=>V[a].nhom-V[b].nhom).map(i=>['v',i,V[i].ten])];
@@ -367,7 +368,7 @@ const TH=[
  {t:'Asus + Acer + Intel',s:()=>chon({h:['Asus','Acer'],v:C('Intel')}),luat:'Chọn nhiều hãng thì web hiện nay không có hàng nào, giữ nguyên.'},
  {t:'Ultra 9 trên điện thoại',may:'dt',s:()=>chon({v:C('Ultra 9')}),luat:'Điện thoại dùng 1 hàng cuộn ngang, tự cuộn tới nút đang chọn.'}
 ];
-const LUAT=['Xét theo bộ lọc đang chọn, không xét đường dẫn, giống hàng dòng sản phẩm trên trang Hãng. Ví dụ /laptop#... có Intel + 16 GB vẫn hiện.','Khoảng giá, sắp xếp và giá trị không có Filter con thì không tính là Filter cha.','Bấm Filter con thì sang trang của Filter con, thay lựa chọn cũ và giữ các bộ lọc khác.','Bấm lại nút đang chọn thì bỏ nút đó. Không còn Filter con nào thì về Filter cha.','Filter con không có máy khớp thì ẩn nút. Chỉ còn 1 nút thì ẩn cả hàng.','Có chọn Hãng thì theo trang Hãng như hiện nay, không hiện Filter con. 1 hãng: hiện hàng dòng sản phẩm. Nhiều hãng: không hiện hàng nào.','Vị trí và kiểu nút giống hàng dòng sản phẩm trên trang Hãng. Điện thoại cuộn ngang, tự cuộn tới nút đang chọn.'];
+const LUAT=['Xét theo bộ lọc đang chọn, không xét đường dẫn, giống hàng dòng sản phẩm trên trang Hãng. Ví dụ /laptop#... có Intel + 16 GB vẫn hiện.','Khoảng giá, sắp xếp và giá trị không có Filter con thì không tính là Filter cha.','Bấm Filter con thì sang trang của Filter con, thay lựa chọn cũ và giữ các bộ lọc khác.','Bấm lại nút đang chọn, hoặc bấm ✕ ở Filter con trên thanh Lọc, thì bỏ Filter con đó. Không còn Filter con nào thì về Filter cha.','Filter con không có máy khớp thì ẩn nút. Chỉ còn 1 nút thì ẩn cả hàng.','Có chọn Hãng thì theo trang Hãng như hiện nay, không hiện Filter con. 1 hãng: hiện hàng dòng sản phẩm. Nhiều hãng: không hiện hàng nào.','Vị trí và kiểu nút giống hàng dòng sản phẩm trên trang Hãng. Điện thoại cuộn ngang, tự cuộn tới nút đang chọn.'];
 $('luat').innerHTML=LUAT.map(l=>`<li>${esc(l)}</li>`).join('');
 const KQ=r=>r?(r.loai==='con'?'Có hiện':'Hiện dòng sản phẩm'):'Không hiện';
 {let h='',o='<option value="-1">Tự chọn trong trang mẫu</option>',mg=0;
