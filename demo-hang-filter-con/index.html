@@ -145,7 +145,7 @@ a{color:inherit;text-decoration:none}
 <div class="khung">
 <aside class="trai">
   <h1>Khi nào hiện hàng Filter con?</h1>
-  <div class="chinh"><p><b class="chu-co">Chọn 1 Filter cha</b> thì hiện</p><p><b class="chu-kh">Chọn từ 2 Filter cha</b> thì không hiện</p><p><b class="chu-kh">Có chọn Hãng</b> thì không hiện, giữ hàng dòng sản phẩm như hiện nay</p></div>
+  <div class="chinh"><p><b class="chu-co">Chọn 1 Filter cha</b> thì hiện</p><p><b class="chu-kh">Chọn từ 2 Filter cha trong cùng 1 bộ lọc</b> (Intel + AMD) thì không hiện</p><p><b class="chu-kh">Có chọn Hãng</b> thì không hiện, giữ hàng dòng sản phẩm như hiện nay</p></div>
   <p class="dan">Filter cha: Intel, AMD, Qualcomm, Card rời.<br>Filter con: Core i5/5, Ryzen 7, RTX 4050...</p>
   <select class="chonnhanh" id="chonnhanh" aria-label="Chọn trường hợp"></select>
   <div class="dsth" id="dsth"></div>
@@ -185,6 +185,12 @@ let S=RONG(),truoc=[],nhap=null,mo=null,thDang=-1,may='mt';
 /* ---- Luật hiển thị ---- */
 const chaCua=i=>V[i].cha||(coCon(i)?i:'');
 const chaDangChon=s=>[...new Set(s.val.map(chaCua).filter(Boolean))];
+/* Filter cha chính: lấy ở bộ lọc đứng trước trong hộp Lọc (CPU trước GPU). Bộ lọc đó có từ 2 Filter cha thì không có. */
+function chaChinh(s){
+  const c=chaDangChon(s);if(!c.length)return null;
+  const n=Math.min(...c.map(i=>V[i].nhom)),x=c.filter(i=>V[i].nhom===n);
+  return x.length===1?x[0]:null;
+}
 function loc(s,boCha){
   const nhom={};
   for(const i of s.val){ if(boCha&&V[i].nhom===V[boCha].nhom) continue; (nhom[V[i].nhom]=nhom[V[i].nhom]||[]).push(i); }
@@ -200,20 +206,21 @@ function hangNut(s){
     if(s.hang.length>1||!H[h].dong.length) return null;
     return {loai:'dong',nut:H[h].dong.map((d,k)=>({ten:d.ten,ma:[h,k],sang:s.dong.some(x=>x[1]===k)}))};
   }
-  const cha=chaDangChon(s);
-  if(cha.length===1){
-    const con=new Set(loc(s,cha[0]));
-    const nut=V[cha[0]].con.filter(c=>s.val.includes(c)||V[c].may.some(k=>con.has(k)));
-    if(nut.length>1) return {loai:'con',cha:cha[0],nut:nut.map(c=>({ten:V[c].ten,ma:c,sang:s.val.includes(c)}))};
+  const cha=chaChinh(s);
+  if(cha){
+    const con=new Set(loc(s,cha));
+    const nut=V[cha].con.filter(c=>s.val.includes(c)||V[c].may.some(k=>con.has(k)));
+    if(nut.length) return {loai:'con',cha,nut:nut.map(c=>({ten:V[c].ten,ma:c,sang:s.val.includes(c)}))};
   }
   return null;
 }
 /* ---- Đường dẫn: theo cách web đang ghép ---- */
-function trangRieng(h,v,d,g){
+function trangRieng(h,v,d,g,p){
   let duong='/laptop',q=[];
   if(h!=null) duong+='-'+H[h].slug;
   if(d!=null) duong+='-'+H[d[0]].dong[d[1]].slug;
   if(v) V[v].slug.includes('=')?q.push(V[v].slug):duong+='-'+V[v].slug;
+  if(p) duong+='-'+V[p].slug.replace(/^.*=/,'');
   if(g) q.push(V[g].slug);
   return duong+(q.length?'?'+q.join('&'):'');
 }
@@ -229,14 +236,20 @@ function duongLoc(s){
     s.trang={h:s.hang[0],v:tt[0],d:s.dong[0],g:gia[0]};
     return trangRieng(s.hang[0],tt[0],s.dong[0],gia[0]);
   }
+  /* 1 Filter cha + 1 giá trị ở bộ lọc khác: đường dẫn riêng, giống Hãng + 1 giá trị */
+  const chinh=chaChinh(s);
+  if(!s.hang.length&&!gia.length&&tt.length===2&&tt.includes(chinh)){
+    const p=tt.find(i=>i!==chinh);
+    if(V[p].nhom!==V[chinh].nhom){s.trang={v:chinh,p};return trangRieng(null,chinh,null,null,p);}
+  }
   const t=s.trang||{};
-  const con=(t.h==null||s.hang.includes(t.h))&&(!t.v||s.val.includes(t.v))&&(!t.g||s.val.includes(t.g))&&(!t.d||s.dong.some(d=>d[0]===t.d[0]&&d[1]===t.d[1]));
+  const con=(t.h==null||s.hang.includes(t.h))&&(!t.v||s.val.includes(t.v))&&(!t.g||s.val.includes(t.g))&&(!t.p||s.val.includes(t.p))&&(!t.d||s.dong.some(d=>d[0]===t.d[0]&&d[1]===t.d[1]));
   if(!con) s.trang={};
   const b=s.trang,p=[];
   if(s.hang.length) p.push('b='+s.hang.map(h=>H[h].id).join(','));
   D.nhom.forEach((n,k)=>{const x=s.val.filter(i=>V[i].nhom===k);if(x.length)p.push(V[x[0]].ma+'='+x.map(i=>V[i].id).join(','));});
   if(s.dong.length) p.push('select_by_row_filter_master='+s.dong.map(d=>H[d[0]].dong[d[1]].id).join(','));
-  return trangRieng(b.h,b.v,b.d,b.g)+'#'+p.join('&');
+  return trangRieng(b.h,b.v,b.d,b.g,b.p)+'#'+p.join('&');
 }
 /* ---- Bấm một nút trên hàng ---- */
 function bamNut(s,r,nut){
@@ -321,9 +334,11 @@ function ve(){
 function giaiThich(s,r){
   const c=chaDangChon(s);
   if(s.hang.length)return r?'Đang chọn Hãng nên giữ hàng dòng sản phẩm như hiện nay.':'Đang chọn Hãng nên theo trang Hãng như hiện nay.';
-  if(c.length>1)return `Đang chọn ${c.length} Filter cha (${c.map(i=>V[i].ten).join(', ')}) nên không hiện hàng Filter con.`;
-  if(r&&r.loai==='con')return `Đang chọn 1 Filter cha (${V[c[0]].ten}) nên hiện hàng Filter con. Các lựa chọn khác không ảnh hưởng.`;
-  if(c.length===1)return `Kết quả đang lọc chỉ còn tối đa 1 Filter con của ${V[c[0]].ten} có máy nên ẩn hàng.`;
+  const m=chaChinh(s);
+  if(c.length&&!m)return `Đang chọn từ 2 Filter cha trong cùng 1 bộ lọc (${c.filter(i=>V[i].nhom===Math.min(...c.map(k=>V[k].nhom))).map(i=>V[i].ten).join(', ')}) nên không hiện hàng Filter con.`;
+  if(r&&c.length>1)return `Chọn Filter cha ở nhiều bộ lọc thì hiện Filter con của ${V[m].ten}, vì bộ lọc này đứng trước trong hộp Lọc.`;
+  if(r)return `Đang chọn 1 Filter cha (${V[m].ten}) nên hiện hàng Filter con. Các lựa chọn khác không ảnh hưởng.`;
+  if(m)return `Không còn Filter con nào của ${V[m].ten} có máy nên không có hàng.`;
   return 'Chưa chọn Filter cha nào nên không có hàng Filter con.';
 }
 function veHop(){
@@ -347,28 +362,28 @@ const chon=(o,...bam)=>{let s=RONG();s.hang=(o.h||[]).map(hangTheo);(o.v||[]).fo
   for(const t of bam){const r=hangNut(s);s=bamNut(s,r,r.nut.find(n=>n.ten===t));duongDan(s);}return s;};
 const TH=[
  {n:'Có hiện',t:'Intel',s:()=>chon({v:C('Intel')}),luat:'Đang chọn 1 Filter cha là Intel.',bam:'Bấm thử Core i5/5: sang trang Core i5/5.'},
- {t:'Intel + 16 GB',s:()=>chon({v:C('Intel','16 GB')}),luat:'16 GB không có Filter con nên vẫn chỉ tính 1 Filter cha.',bam:'Bấm thử Core i5/5: sang trang Core i5/5 và giữ 16 GB.'},
+ {t:'Intel + 16 GB',s:()=>chon({v:C('Intel','16 GB')}),luat:'Thêm 1 giá trị khác thì hàng vẫn hiện, URL là /laptop-intel-16-gb.',bam:'Bấm thử Core i5/5: sang trang Core i5/5 và giữ 16 GB.'},
+ {t:'Intel + Card rời',s:()=>chon({v:C('Intel','Card rời')}),luat:'Hiện Filter con của Intel, giống Asus + Card rời vẫn hiện dòng sản phẩm của Asus.',bam:'Bấm thử ✕ ở Intel: còn Card rời nên hàng đổi sang RTX 3050, RTX 4050...'},
+ {t:'Intel + Trên 180 Hz',s:()=>chon({v:C('Intel','Trên 180 Hz')}),luat:'Hàng vẫn hiện. Chỉ Ultra 9 có máy Trên 180 Hz nên còn 1 nút.'},
  {t:'Intel + Từ 20 - 25 triệu',s:()=>chon({v:[tim('Intel'),D.nhom[GIA].nut[2]]}),luat:'Khoảng giá không tính là Filter cha.',bam:'Bấm thử Core i5/5: sang trang Core i5/5 và giữ khoảng giá.'},
  {t:'Core i5/5',s:()=>chon({v:C('Core i5/5')}),luat:'Chọn Filter con cũng tính là chọn Filter cha của nó. Nút đang chọn viền xanh.',bam:'Bấm thử Core i7/7: chọn cả hai, danh sách có máy của cả hai. Bấm lại Core i5/5: còn Core i7/7.'},
  {t:'Core i5/5 + Core i7/7',s:()=>chon({v:C('Core i5/5','Core i7/7')}),luat:'Cả hai cùng thuộc Intel nên vẫn là 1 Filter cha.',bam:'Bấm nút khác: cộng thêm. Bấm lại nút đang chọn: bỏ nút đó.'},
- {n:'Không hiện',t:'Intel + AMD',s:()=>chon({v:C('Intel','AMD')}),luat:'Đang chọn 2 Filter cha.',bam:'Bấm thử ✕ ở AMD: còn 1 Filter cha nên hàng hiện lại.'},
- {t:'Intel + Card rời',s:()=>chon({v:C('Intel','Card rời')}),luat:'Đang chọn 2 Filter cha, dù khác bộ lọc.'},
- {t:'Core i5/5 + Ryzen 7',s:()=>chon({v:C('Core i5/5','Ryzen 7')}),luat:'Core i5/5 thuộc Intel, Ryzen 7 thuộc AMD nên là 2 Filter cha.'},
+ {n:'Không hiện',t:'Intel + AMD',s:()=>chon({v:C('Intel','AMD')}),luat:'2 Filter cha trong cùng bộ lọc CPU, giống chọn 2 hãng.',bam:'Bấm thử ✕ ở AMD: còn 1 Filter cha nên hàng hiện lại.'},
+ {t:'Core i5/5 + Ryzen 7',s:()=>chon({v:C('Core i5/5','Ryzen 7')}),luat:'Core i5/5 thuộc Intel, Ryzen 7 thuộc AMD nên là 2 Filter cha trong cùng bộ lọc CPU.'},
  {t:'Asus + Intel',s:()=>chon({h:['Asus'],v:C('Intel')}),luat:'Đây là trang Hãng kèm Filter nên giữ hàng dòng sản phẩm của Asus như hiện nay.'},
  {t:'16 GB',s:()=>chon({v:C('16 GB')}),luat:'16 GB không có Filter con.'},
- {t:'Intel + Trên 180 Hz',s:()=>chon({v:C('Intel','Trên 180 Hz')}),luat:'Chỉ còn Ultra 9 có máy, 1 nút thì không còn gì để chọn nên ẩn cả hàng.'},
  {n:'Trường hợp khác',t:'Card rời',s:()=>chon({v:C('Card rời')}),luat:'Các Filter cha khác theo cùng một luật với Intel.'},
  {t:'Intel + Văn phòng + 16 GB + Dưới 14 inch',s:()=>chon({v:C('Intel','Văn phòng','16 GB','Dưới 14 inch')}),luat:'Kèm nhiều giá trị không có Filter con thì vẫn chỉ tính 1 Filter cha.'},
  {t:'Intel + sắp xếp theo giá',s:()=>chon({v:C('Intel'),s:4}),luat:'Sắp xếp không ảnh hưởng tới hàng Filter con.'},
  {t:'Core i5/5 + 16 GB',s:()=>chon({v:C('Core i5/5','16 GB')}),luat:'Core i5/5 thuộc Intel, 16 GB không có Filter con nên là 1 Filter cha.'},
- {t:'Core i5/5 + Card rời',s:()=>chon({v:C('Core i5/5','Card rời')}),luat:'Core i5/5 thuộc Intel, cộng Card rời là 2 Filter cha.'},
+ {t:'Core i5/5 + Card rời',s:()=>chon({v:C('Core i5/5','Card rời')}),luat:'Core i5/5 thuộc Intel nên hiện Filter con của Intel, Core i5/5 viền xanh.'},
  {t:'AMD + 16 GB',s:()=>chon({v:C('AMD','16 GB')}),luat:'Ryzen 3 và AMD khác không có máy 16 GB nên ẩn 2 nút này.'},
  {t:'Asus',s:()=>chon({h:['Asus']}),luat:'Trang Hãng giữ hàng dòng sản phẩm như hiện nay.'},
  {t:'Asus + Core i5/5',s:()=>chon({h:['Asus'],v:C('Core i5/5')}),luat:'Trang Hãng kèm Filter con cũng giữ hàng dòng sản phẩm như hiện nay.'},
  {t:'Asus + Acer + Intel',s:()=>chon({h:['Asus','Acer'],v:C('Intel')}),luat:'Chọn nhiều hãng thì web hiện nay không có hàng nào, giữ nguyên.'},
  {t:'Ultra 9 trên điện thoại',may:'dt',s:()=>chon({v:C('Ultra 9')}),luat:'Điện thoại dùng 1 hàng cuộn ngang, tự cuộn tới nút đang chọn.'}
 ];
-const LUAT=['Xét theo bộ lọc đang chọn, không xét đường dẫn, giống hàng dòng sản phẩm trên trang Hãng. Ví dụ /laptop#... có Intel + 16 GB vẫn hiện.','Khoảng giá, sắp xếp và giá trị không có Filter con thì không tính là Filter cha.','Bấm Filter con đầu tiên thì sang trang của Filter con đó. Bấm thêm Filter con khác thì cộng thêm, danh sách có máy của cả hai, giống bấm dòng sản phẩm trên trang Hãng. Các bộ lọc khác giữ nguyên.','Bấm lại nút đang chọn, hoặc bấm ✕ ở Filter con trên thanh Lọc, thì bỏ Filter con đó. Còn 1 Filter con thì về trang của Filter con còn lại. Không còn Filter con nào thì về Filter cha.','Filter con không có máy khớp thì ẩn nút. Chỉ còn 1 nút thì ẩn cả hàng.','Có chọn Hãng thì theo trang Hãng như hiện nay, không hiện Filter con. 1 hãng: hiện hàng dòng sản phẩm. Nhiều hãng: không hiện hàng nào.','Vị trí và kiểu nút giống hàng dòng sản phẩm trên trang Hãng. Điện thoại cuộn ngang, tự cuộn tới nút đang chọn.'];
+const LUAT=['Xét theo bộ lọc đang chọn, không xét đường dẫn, giống hàng dòng sản phẩm trên trang Hãng.','Chọn 1 Filter cha thì hiện Filter con của nó. Chọn thêm giá trị ở bộ lọc khác, khoảng giá hay sắp xếp thì hàng vẫn hiện.','Chọn từ 2 Filter cha trong cùng 1 bộ lọc (Intel + AMD) thì không hiện, giống chọn 2 hãng.','Chọn Filter cha ở 2 bộ lọc khác nhau (Intel + Card rời) thì hiện Filter con của bộ lọc đứng trước trong hộp Lọc. CPU đứng trước GPU nên hiện Filter con của Intel.','URL khi chọn 1 Filter cha và 1 giá trị ở bộ lọc khác: ghép tên hai bên, Filter cha đứng trước. Ví dụ /laptop-intel-16-gb, /laptop-intel-card-roi. Khoảng giá giữ dạng /laptop-intel?p=tu-20-25-trieu. Chọn nhiều hơn thì phần thêm nằm sau dấu #.','Bấm Filter con đầu tiên thì sang trang của Filter con đó. Bấm thêm Filter con khác thì cộng thêm, danh sách có máy của cả hai, giống bấm dòng sản phẩm trên trang Hãng. Các bộ lọc khác giữ nguyên.','Bấm lại nút đang chọn, hoặc bấm ✕ ở Filter con trên thanh Lọc, thì bỏ Filter con đó. Còn 1 Filter con thì về trang của Filter con còn lại. Không còn Filter con nào thì về Filter cha.','Filter con không có máy khớp thì ẩn nút.','Có chọn Hãng thì theo trang Hãng như hiện nay, không hiện Filter con. 1 hãng: hiện hàng dòng sản phẩm. Nhiều hãng: không hiện hàng nào.','Vị trí và kiểu nút giống hàng dòng sản phẩm trên trang Hãng. Điện thoại cuộn ngang, tự cuộn tới nút đang chọn.'];
 $('luat').innerHTML=LUAT.map(l=>`<li>${esc(l)}</li>`).join('');
 const KQ=r=>r?(r.loai==='con'?'Có hiện':'Hiện dòng sản phẩm'):'Không hiện';
 {let h='',o='<option value="-1">Tự chọn trong trang mẫu</option>',mg=0;
